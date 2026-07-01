@@ -6,9 +6,34 @@
 
 ---
 
-## Purpose
+Terraform atom that provisions an AWS IAM OpenID Connect (OIDC) identity provider for keyless, short-lived federated authentication (e.g. GitHub Actions, GitLab, EKS IRSA).
 
-Terraform atom: AWS IAM OpenID Connect Provider - creates an OIDC identity provider for keyless auth
+## Features
+
+- Creates an `aws_iam_openid_connect_provider` for any OIDC issuer (GitHub Actions, GitLab, EKS, etc.).
+- Configurable audiences via `client_id_list` and CA thumbprints via `thumbprint_list`.
+- Input validation: `url` must be `https://`, and both list inputs must be non-empty.
+- `enabled` toggle (via tf-label context) creates zero resources when `false`.
+- Consistent naming and tagging through the [tf-label](https://github.com/PlatformStackPulse/tf-label) context.
+- Exposes the provider ARN and URL as outputs for downstream IAM role trust policies.
+
+## Usage
+
+```hcl
+module "github_oidc" {
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-iam-openid-connect-provider-aws.git?ref=v1.0.0"
+
+  # tf-label identity
+  namespace = "eg"
+  stage     = "prod"
+  name      = "github-actions"
+
+  # OIDC provider configuration
+  url             = "https://token.actions.githubusercontent.com"
+  client_id_list  = ["sts.amazonaws.com"]
+  thumbprint_list = ["6938fd4d98bab03faadb97b34396831e3780aea1"]
+}
+```
 
 ## Module Documentation
 
@@ -71,3 +96,22 @@ Terraform atom: AWS IAM OpenID Connect Provider - creates an OIDC identity provi
 | <a name="output_oidc_provider_arn"></a> [oidc\_provider\_arn](#output\_oidc\_provider\_arn) | ARN of the OIDC provider |
 | <a name="output_oidc_provider_url"></a> [oidc\_provider\_url](#output\_oidc\_provider\_url) | URL of the OIDC provider |
 <!-- END_TF_DOCS -->
+
+## Tests
+
+Unit tests run against a mock AWS provider (no real AWS calls, no credentials required) and assert on plan-known values only.
+
+```bash
+terraform init -backend=false
+terraform test -test-directory=tests/unit
+# or
+make test-unit
+```
+
+Integration tests (require real AWS credentials) live under `tests/integration`:
+
+```bash
+terraform test -test-directory=tests/integration
+# or
+make test-integration
+```
