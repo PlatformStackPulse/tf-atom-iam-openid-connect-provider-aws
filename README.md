@@ -26,7 +26,7 @@ Terraform atom that provisions an AWS IAM OpenID Connect (OIDC) identity provide
 
 ```hcl
 module "github_oidc" {
-  source = "git::https://github.com/PlatformStackPulse/tf-atom-iam-openid-connect-provider-aws.git?ref=v1.0.0"
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-iam-openid-connect-provider-aws.git?ref=v1.1.0"
 
   # tf-label identity
   namespace = "eg"
